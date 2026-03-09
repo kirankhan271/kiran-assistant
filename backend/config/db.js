@@ -12,11 +12,15 @@ async function connectDB() {
     if (mongoose.connection.readyState === 1) {
       return true;
     }
-    await mongoose.connect(MONGO_URI);
+    await mongoose.connect(MONGO_URI, {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
     console.log('✅ MongoDB connected successfully');
     return true;
   } catch (error) {
     console.error('❌ MongoDB connection failed:', error.message);
+    console.error('   URI prefix:', MONGO_URI ? MONGO_URI.substring(0, 30) + '...' : 'UNDEFINED');
     return false;
   }
 }
