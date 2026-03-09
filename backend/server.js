@@ -44,6 +44,16 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Connect to DB on every request (Vercel serverless cold starts need this)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error('DB middleware error:', err.message);
+  }
+  next();
+});
+
 // Rate limiting for API
 app.use('/api/', apiLimiter);
 
