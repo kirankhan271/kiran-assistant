@@ -1,11 +1,12 @@
 // ============================================================
 // Express Server - Main Entry Point
 // ============================================================
+require('dotenv').config(); // Load .env FIRST before anything else
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
-require('dotenv').config();
 
 const { connectDB } = require('./config/db');
 const { apiLimiter } = require('./middleware/rateLimiter');
@@ -22,6 +23,9 @@ const PORT = process.env.PORT || 3000;
 // ============================================================
 // Middleware
 // ============================================================
+
+// Trust proxy (REQUIRED for Railway/Render/Heroku behind reverse proxy)
+app.set('trust proxy', 1);
 
 // Security headers
 app.use(helmet({
@@ -40,12 +44,6 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Ensure DB connection on every request (for Vercel serverless)
-app.use(async (req, res, next) => {
-  await connectDB();
-  next();
-});
-
 // Rate limiting for API
 app.use('/api/', apiLimiter);
 
@@ -55,6 +53,10 @@ app.use(express.static(path.join(__dirname, '..', 'frontend')));
 // ============================================================
 // API Routes
 // ============================================================
+
+// Favicon handler (prevent 404)
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/admin', adminRoutes);
@@ -116,24 +118,33 @@ app.use((err, req, res, next) => {
 // Start Server
 // ============================================================
 async function startServer() {
+  // Log environment for debugging
+  console.log('🔍 ENV Check: MONGO_URI =', process.env.MONGO_URI ? 'SET (' + process.env.MONGO_URI.substring(0, 25) + '...)' : '❌ NOT SET');
+  console.log('🔍 ENV Check: AI_API_KEY =', process.env.AI_API_KEY ? 'SET' : '❌ NOT SET');
+  console.log('🔍 ENV Check: JWT_SECRET =', process.env.JWT_SECRET ? 'SET' : '❌ NOT SET');
+
   // Connect to MongoDB
   const dbConnected = await connectDB();
 
   if (!dbConnected) {
-    console.warn('⚠️  Starting server without database connection.');
-    console.warn('   Make sure MongoDB is running and run: npm run db:setup');
+    console.error('❌ Cannot connect to MongoDB!');
+    if (process.env.NODE_ENV === 'production') {
+      console.error('🛑 Exiting — database is required in production.');
+      process.exit(1);
+    }
+    console.warn('⚠️  Starting server without database connection (dev mode).');
   }
 
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log('');
     console.log('═══════════════════════════════════════════════');
     console.log("  🤖 Sajid's Assistant");
     console.log('═══════════════════════════════════════════════');
-    console.log(`  🚀 Server:    http://localhost:${PORT}`);
-    console.log(`  📡 API:       http://localhost:${PORT}/api`);
-    console.log(`  🔧 Admin:     http://localhost:${PORT}/admin`);
+    console.log(`  🚀 Server:    http://0.0.0.0:${PORT}`);
+    console.log(`  📡 API:       /api`);
     console.log(`  🌍 Mode:      ${process.env.NODE_ENV || 'development'}`);
     console.log(`  🤖 AI Model:  ${process.env.AI_MODEL || 'llama-3.3-70b-versatile'}`);
+    console.log(`  🗄️  DB:        ${dbConnected ? '✅ Connected' : '❌ Not connected'}`);
     console.log('═══════════════════════════════════════════════');
     console.log('');
   });
