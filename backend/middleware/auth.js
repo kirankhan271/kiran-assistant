@@ -62,6 +62,7 @@ const isAdmin = (req, res, next) => {
 
 // Generate JWT token
 const generateToken = (user) => {
+  const expiresIn = (process.env.JWT_EXPIRES_IN || '7d').trim();
   return jwt.sign(
     {
       id: user.id,
@@ -69,8 +70,8 @@ const generateToken = (user) => {
       name: user.name,
       role: user.role || 'user'
     },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    (process.env.JWT_SECRET || '').trim(),
+    { expiresIn }
   );
 };
 

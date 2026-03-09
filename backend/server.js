@@ -76,22 +76,11 @@ app.use('/api/ai', aiRoutes);
 // Health Check
 // ============================================================
 app.get('/api/health', (req, res) => {
-  const { mongoose } = require('./config/db');
   res.json({
     success: true,
     message: "Sajid's Assistant API is running",
     timestamp: new Date().toISOString(),
-    version: '1.0.0',
-    db: {
-      state: mongoose.connection.readyState,
-      stateText: ['disconnected','connected','connecting','disconnecting'][mongoose.connection.readyState] || 'unknown',
-      host: mongoose.connection.host || 'none',
-      name: mongoose.connection.name || 'none'
-    },
-    env: {
-      MONGO_URI: process.env.MONGO_URI ? 'SET (' + process.env.MONGO_URI.substring(0, 30) + '...)' : 'NOT SET',
-      NODE_ENV: process.env.NODE_ENV || 'not set'
-    }
+    version: '1.0.0'
   });
 });
 

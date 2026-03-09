@@ -45,8 +45,7 @@ const authController = {
       console.error('Registration error:', error);
       res.status(500).json({
         success: false,
-        message: 'Registration failed. Please try again.',
-        debug: { error: error.message, stack: error.stack?.split('\n').slice(0, 5) }
+        message: 'Registration failed. Please try again.'
       });
     }
   },
