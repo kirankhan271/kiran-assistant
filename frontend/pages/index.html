@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sajid's Assistant</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🤖</span>
+        <span class="logo-text">Sajid's AI</span>
+      </div>
+      <button class="new-chat-btn" id="newChatBtn" title="New Chat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        New Chat
+      </button>
+    </div>
+
+    <!-- Templates Section -->
+    <div class="sidebar-section">
+      <div class="section-title" id="toggleTemplates">
+        <span>📋 Templates</span>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+      <div class="templates-list" id="templatesList">
+        <!-- Dynamically loaded -->
+      </div>
+    </div>
+
+    <!-- Trend Detector -->
+    <div class="sidebar-section">
+      <button class="trend-detector-btn" id="trendDetectorBtn">
+        <span>🔥</span> Viral Trend Detector
+      </button>
+    </div>
+
+    <!-- Commands Section -->
+    <div class="sidebar-section">
+      <div class="section-title" id="toggleCommands">
+        <span>⚡ Quick Commands</span>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+      <div class="commands-list" id="commandsList">
+        <button class="command-btn" data-command="/reelidea">🎥 Reel Idea</button>
+        <button class="command-btn" data-command="/perfume_shoot">🧴 Perfume Shoot</button>
+        <button class="command-btn" data-command="/product_shoot">📦 Product Shoot</button>
+        <button class="command-btn" data-command="/youtube_idea">🎬 YouTube Idea</button>
+        <button class="command-btn" data-command="/tiktok_trend">🎵 TikTok Trend</button>
+        <button class="command-btn" data-command="/photography">📸 Photography</button>
+        <button class="command-btn" data-command="/viral_caption">✍️ Viral Caption</button>
+        <button class="command-btn" data-command="/hashtags">🏷️ Hashtags</button>
+        <button class="command-btn" data-command="/content_strategy">📊 Content Strategy</button>
+      </div>
+    </div>
+
+    <!-- Chat History -->
+    <div class="sidebar-section chat-history-section">
+      <div class="section-title">
+        <span>💬 Recent Chats</span>
+      </div>
+      <div class="sessions-list" id="sessionsList">
+        <!-- Dynamically loaded -->
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <button class="sidebar-btn" id="favoritesBtn">
+        <span>⭐</span> Favorites
+      </button>
+      <button class="sidebar-btn" id="darkModeToggle">
+        <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content" id="mainContent">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <button class="menu-toggle" id="menuToggle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="top-bar-title">
+        <h2 id="chatTitle">Sajid's Assistant</h2>
+      </div>
+      <div class="top-bar-actions">
+        <div class="mode-switch">
+          <select id="modeToggle" class="mode-select">
+            <option value="normal">🤖 Normal AI</option>
+            <option value="content" selected>🎬 Creator Mode</option>
+          </select>
+        </div>
+        <div class="user-menu" id="userMenu">
+          <button class="user-avatar" id="userAvatarBtn">
+            <span id="userInitial">U</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-info">
+              <span class="user-name" id="userName">User</span>
+              <span class="user-email" id="userEmail">user@email.com</span>
+            </div>
+            <hr>
+            <button class="dropdown-item" id="profileBtn">👤 Profile</button>
+            <button class="dropdown-item" id="logoutBtn">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Container -->
+    <div class="chat-container" id="chatContainer">
+      <!-- Welcome Screen -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-icon">🤖</div>
+        <h1>Sajid's Assistant</h1>
+        <p>Your personal AI assistant — switch between Normal AI and Content Creator mode. Generate ideas, images, detect trends, and more.</p>
+        
+        <div class="welcome-suggestions">
+          <button class="suggestion-card" data-message="Give me a cinematic perfume reel idea with slow motion shots">
+            <span class="suggestion-icon">🧴</span>
+            <span class="suggestion-text">Cinematic Perfume Reel</span>
+          </button>
+          <button class="suggestion-card" data-message="Create a viral food reel concept for Instagram">
+            <span class="suggestion-icon">🍕</span>
+            <span class="suggestion-text">Viral Food Reel</span>
+          </button>
+          <button class="suggestion-card" data-message="Give me 20 trending hashtags for travel photography">
+            <span class="suggestion-icon">✈️</span>
+            <span class="suggestion-text">Travel Hashtags</span>
+          </button>
+          <button class="suggestion-card" data-message="Write a viral Instagram caption with a strong hook for a fitness post">
+            <span class="suggestion-icon">✍️</span>
+            <span class="suggestion-text">Viral Caption Writer</span>
+          </button>
+          <button class="suggestion-card" data-message="Create a YouTube video concept about smartphone photography tips">
+            <span class="suggestion-icon">🎬</span>
+            <span class="suggestion-text">YouTube Video Idea</span>
+          </button>
+          <button class="suggestion-card" data-message="Give me a TikTok trend idea that can go viral this week">
+            <span class="suggestion-icon">🎵</span>
+            <span class="suggestion-text">TikTok Trend Idea</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Area -->
+      <div class="messages-area" id="messagesArea">
+        <!-- Messages will be inserted here -->
+      </div>
+
+      <!-- Typing Indicator -->
+      <div class="typing-indicator" id="typingIndicator" style="display: none;">
+        <div class="typing-avatar">🤖</div>
+        <div class="typing-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span class="typing-text">Sajid's AI is thinking...</span>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area" id="inputArea">
+      <div class="input-container">
+        <button class="voice-btn" id="voiceBtn" title="Voice Input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <button class="image-gen-btn" id="imageGenBtn" title="Generate Image">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </button>
+        <textarea 
+          class="message-input" 
+          id="messageInput" 
+          placeholder="Ask Sajid's AI anything..." 
+          rows="1"
+          maxlength="5000"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" title="Send Message" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-footer">
+        <span>Sajid's AI can make mistakes. Verify important information.</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FAVORITES MODAL ==================== -->
+  <div class="modal-overlay" id="favoritesModal" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⭐ Saved Favorites</h3>
+        <button class="modal-close" id="closeFavoritesModal">&times;</button>
+      </div>
+      <div class="modal-body" id="favoritesContent">
+        <!-- Dynamically loaded -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE MODAL ==================== -->
+  <div class="modal-overlay" id="profileModal" style="display: none;">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>👤 Profile Settings</h3>
+        <button class="modal-close" id="closeProfileModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="profileForm">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="profileName" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="profileEmail" class="form-input" disabled />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+        </form>
+        <hr style="margin: 1.5rem 0; border-color: var(--border-color);">
+        <h4 style="margin-bottom: 1rem;">Change Password</h4>
+        <form id="passwordForm">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currentPassword" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="newPassword" class="form-input" />
+          </div>
+          <button type="submit" class="btn btn-secondary btn-block">Change Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="/js/utils.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/templates.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/export.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

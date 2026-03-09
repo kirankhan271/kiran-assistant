@@ -1,0 +1,160 @@
+/* ============================================================
+   Responsive Styles
+   ============================================================ */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .welcome-suggestions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile Landscape / Small Tablet */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+    z-index: 1000;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    display: none;
+  }
+
+  .sidebar-overlay.show {
+    display: block;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+
+  .message {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .welcome-screen {
+    padding: 24px 16px;
+  }
+
+  .welcome-screen h1 {
+    font-size: 1.35rem;
+  }
+
+  .welcome-suggestions {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .suggestion-card {
+    padding: 12px 8px;
+    font-size: 0.75rem;
+  }
+
+  .suggestion-icon {
+    font-size: 1.2rem;
+  }
+
+  .input-area {
+    padding: 0 12px 12px;
+  }
+
+  .input-container {
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+  }
+}
+
+/* Mobile Portrait */
+@media (max-width: 480px) {
+  .welcome-suggestions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .welcome-screen h1 {
+    font-size: 1.2rem;
+  }
+
+  .welcome-screen p {
+    font-size: 0.8125rem;
+  }
+
+  .message-content {
+    font-size: 0.875rem;
+  }
+
+  .message-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.875rem;
+  }
+
+  .top-bar-title h2 {
+    font-size: 0.875rem;
+  }
+
+  .modal {
+    width: 95%;
+    max-height: 85vh;
+  }
+
+  .toast-container {
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .toast {
+    min-width: auto;
+    width: 100%;
+  }
+}
+
+/* Very Small Screens */
+@media (max-width: 360px) {
+  .welcome-suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card {
+    padding: 24px 16px;
+  }
+}
+
+/* Print */
+@media print {
+  .sidebar, .top-bar, .input-area, .message-actions {
+    display: none !important;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+
+  .chat-container {
+    overflow: visible;
+  }
+
+  .message {
+    break-inside: avoid;
+  }
+}
