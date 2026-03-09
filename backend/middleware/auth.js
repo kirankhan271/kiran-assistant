@@ -25,7 +25,7 @@ const authenticate = (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, (process.env.JWT_SECRET || '').trim());
     req.user = decoded;
     next();
   } catch (error) {
