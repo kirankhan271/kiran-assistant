@@ -3,6 +3,13 @@
 // ============================================================
 require('dotenv').config(); // Load .env FIRST before anything else
 
+// Trim all env vars to remove trailing whitespace/newlines (Vercel quirk)
+for (const key of Object.keys(process.env)) {
+  if (typeof process.env[key] === 'string') {
+    process.env[key] = process.env[key].trim();
+  }
+}
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');

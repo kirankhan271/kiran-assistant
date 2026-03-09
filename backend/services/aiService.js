@@ -7,9 +7,9 @@ require('dotenv').config();
 
 class AIService {
   constructor() {
-    this.apiKey = process.env.AI_API_KEY;
-    this.apiUrl = process.env.AI_API_URL || 'https://api.groq.com/openai/v1/chat/completions';
-    this.model = process.env.AI_MODEL || 'llama-3.3-70b-versatile';
+    this.apiKey = (process.env.AI_API_KEY || '').trim();
+    this.apiUrl = (process.env.AI_API_URL || 'https://api.groq.com/openai/v1/chat/completions').trim();
+    this.model = (process.env.AI_MODEL || 'llama-3.3-70b-versatile').trim();
   }
 
   // Build messages array with conversation history for context (memory)
