@@ -34,7 +34,7 @@ function httpsPost(url, body) {
       });
     });
     req.on('error', reject);
-    req.setTimeout(90000, () => { req.destroy(); reject(new Error('Image generation timed out')); });
+    req.setTimeout(60000, () => { req.destroy(); reject(new Error('Image generation timed out')); });
     req.write(postData);
     req.end();
   });
@@ -60,8 +60,9 @@ const aiController = {
       let imageUrl = null;
       let provider = '';
 
-      // Provider 1: api.airforce (free, no API key, uses flux-2-klein-4b)
-      const imageModels = ['flux-2-klein-4b', 'flux-2-klein-9b', 'flux-2-dev', 'z-image'];
+      // Provider 1: api.airforce (free, no API key)
+      // Try fastest/most reliable models first
+      const imageModels = ['flux-2-dev', 'z-image', 'flux-2-klein-4b', 'flux-2-klein-9b'];
       for (const model of imageModels) {
         if (imageUrl) break;
         try {
