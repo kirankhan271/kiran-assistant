@@ -205,6 +205,7 @@ const Chat = {
 
   // Add image message to chat UI
   addImageMessage(imageUrl, prompt) {
+    const uid = 'img_' + Date.now();
     const messageDiv = document.createElement('div');
     messageDiv.className = 'message assistant';
     messageDiv.innerHTML = `
@@ -214,11 +215,18 @@ const Chat = {
         <div class="message-content">
           <p>🎨 <strong>Image Generated!</strong></p>
           <div class="generated-image-container">
-            <img src="${imageUrl}" alt="Generated: ${escapeHtml(prompt)}" class="generated-image" loading="lazy" onclick="window.open(this.src, '_blank')">
+            <div id="${uid}_loader" style="display:flex;align-items:center;justify-content:center;height:200px;color:#888;background:#1a1a2e;border-radius:12px;">
+              <span style="animation:pulse 1.5s infinite">⏳ Loading image...</span>
+            </div>
+            <img id="${uid}" src="${imageUrl}" alt="Generated: ${escapeHtml(prompt)}" class="generated-image" loading="lazy" style="display:none;max-width:100%;border-radius:12px;cursor:pointer;"
+              onload="this.style.display='block';document.getElementById('${uid}_loader').style.display='none';"
+              onerror="document.getElementById('${uid}_loader').innerHTML='<span>⚠️ Image failed to load. Click Open URL below.</span>';"
+              onclick="window.open(this.src, '_blank')">
           </div>
           <p class="image-prompt-text">Prompt: "${escapeHtml(prompt)}"</p>
         </div>
         <div class="message-actions">
+          <button class="msg-action-btn" onclick="window.open('${imageUrl.replace(/'/g, "\\'")}', '_blank')" title="Open Image">🔗 Open URL</button>
           <button class="msg-action-btn copy-btn" onclick="copyToClipboard('${imageUrl.replace(/'/g, "\\'")}')" title="Copy URL">📋 Copy URL</button>
         </div>
       </div>
