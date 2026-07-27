@@ -1,50 +1,33 @@
 // ============================================================
-// Database Configuration - MongoDB Connection (Mongoose)
+// Database Configuration - Supabase Connection
 // ============================================================
-const mongoose = require('mongoose');
+const { createClient } = require('@supabase/supabase-js');
 
-async function connectDB() {
-  try {
-    // Skip if already connected
-    if (mongoose.connection.readyState === 1) {
-      console.log('✅ MongoDB already connected');
-      return true;
-    }
+// These will be read from environment variables
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 
-    // Read URI at connect time (NOT module load time)
-    // This ensures Railway/Render env vars are available
-    const MONGO_URI = process.env.MONGO_URI;
+let supabase = null;
 
-    if (!MONGO_URI) {
-      console.error('❌ MONGO_URI is not set in environment variables!');
-      console.error('   Available env vars:', Object.keys(process.env).filter(k => k.startsWith('MONGO') || k.startsWith('NODE') || k.startsWith('PORT')).join(', '));
-      return false;
-    }
-
-    console.log('🔗 Connecting to MongoDB...', MONGO_URI.substring(0, 30) + '...');
-
-    await mongoose.connect(MONGO_URI, {
-      serverSelectionTimeoutMS: 10000,
-      socketTimeoutMS: 45000,
-      retryWrites: true,
-      w: 'majority',
-    });
-
-    console.log('✅ MongoDB connected successfully');
-    return true;
-  } catch (error) {
-    console.error('❌ MongoDB connection failed:', error.message);
+function initSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    console.error('❌ SUPABASE_URL or SUPABASE_ANON_KEY is missing in environment variables!');
     return false;
   }
+  
+  if (!supabase) {
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('✅ Supabase client initialized');
+  }
+  return true;
 }
 
-// Handle connection events
-mongoose.connection.on('disconnected', () => {
-  console.warn('⚠️  MongoDB disconnected');
-});
+// Helper to get the client instances anywhere in the app
+function getSupabase() {
+  if (!supabase) {
+    initSupabase();
+  }
+  return supabase;
+}
 
-mongoose.connection.on('error', (err) => {
-  console.error('❌ MongoDB error:', err.message);
-});
-
-module.exports = { connectDB, mongoose };
+module.exports = { initSupabase, getSupabase };

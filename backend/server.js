@@ -15,7 +15,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 
-const { connectDB } = require('./config/db');
+const { initSupabase } = require('./config/db');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
 // Import routes
@@ -54,7 +54,7 @@ app.use(express.urlencoded({ extended: true }));
 // Connect to DB on every request (Vercel serverless cold starts need this)
 app.use(async (req, res, next) => {
   try {
-    await connectDB();
+    initSupabase();
   } catch (err) {
     console.error('DB middleware error:', err.message);
   }
@@ -85,7 +85,7 @@ app.use('/api/ai', aiRoutes);
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    message: "Sajid's Assistant API is running",
+    message: "Kiran's Assistant API is running",
     timestamp: new Date().toISOString(),
     version: '1.0.0'
   });
@@ -136,26 +136,25 @@ app.use((err, req, res, next) => {
 // ============================================================
 async function startServer() {
   // Log environment for debugging
-  console.log('🔍 ENV Check: MONGO_URI =', process.env.MONGO_URI ? 'SET (' + process.env.MONGO_URI.substring(0, 25) + '...)' : '❌ NOT SET');
+  console.log('🔍 ENV Check: SUPABASE_URL =', process.env.SUPABASE_URL ? 'SET' : '❌ NOT SET');
   console.log('🔍 ENV Check: AI_API_KEY =', process.env.AI_API_KEY ? 'SET' : '❌ NOT SET');
   console.log('🔍 ENV Check: JWT_SECRET =', process.env.JWT_SECRET ? 'SET' : '❌ NOT SET');
 
-  // Connect to MongoDB
-  const dbConnected = await connectDB();
+  // Initialize Supabase
+  const dbConnected = initSupabase();
 
   if (!dbConnected) {
-    console.error('❌ Cannot connect to MongoDB!');
+    console.error('❌ Cannot connect to Supabase (missing URL or KEY)!');
     if (process.env.NODE_ENV === 'production') {
       console.error('🛑 Exiting — database is required in production.');
       process.exit(1);
     }
-    console.warn('⚠️  Starting server without database connection (dev mode).');
   }
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log('');
     console.log('═══════════════════════════════════════════════');
-    console.log("  🤖 Sajid's Assistant");
+    console.log("  🤖 Kiran's Assistant");
     console.log('═══════════════════════════════════════════════');
     console.log(`  🚀 Server:    http://0.0.0.0:${PORT}`);
     console.log(`  📡 API:       /api`);

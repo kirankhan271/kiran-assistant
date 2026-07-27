@@ -1,85 +1,103 @@
 // ============================================================
-// User Model - MongoDB/Mongoose Schema & Operations
+// User Model - Supabase Schema & Operations
 // ============================================================
-const { mongoose } = require('../config/db');
+const { getSupabase } = require('../config/db');
 const bcrypt = require('bcryptjs');
 
-// --- Mongoose Schema ---
-const userSchema = new mongoose.Schema(
-  {
-    name: { type: String, required: true, trim: true, maxlength: 100 },
-    email: { type: String, required: true, unique: true, trim: true, lowercase: true },
-    password: { type: String, required: true },
-    avatar: { type: String, default: null },
-    role: { type: String, enum: ['user', 'admin'], default: 'user' },
-    is_active: { type: Boolean, default: true },
-    last_login: { type: Date, default: null }
-  },
-  {
-    timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true }
-  }
-);
-
-// Virtual: map _id → id for compatibility
-userSchema.virtual('id').get(function () {
-  return this._id.toHexString();
-});
-
-const User = mongoose.model('User', userSchema);
-
-// --- Static helper class (keeps same API as before) ---
 class UserModel {
   // Create a new user
   static async create({ name, email, password }) {
+    const supabase = getSupabase();
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const user = await User.create({ name, email, password: hashedPassword });
+    const { data, error } = await supabase
+      .from('users')
+      .insert([{ name, email, password: hashedPassword }])
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
 
     return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      created_at: user.created_at
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      role: data.role,
+      created_at: data.created_at
     };
   }
 
   // Find user by email
   static async findByEmail(email) {
-    const user = await User.findOne({ email });
-    return user ? user.toObject() : null;
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   // Find user by ID
   static async findById(id) {
-    const user = await User.findById(id).select('-password');
-    return user ? user.toObject() : null;
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, name, email, avatar, role, is_active, last_login, created_at, updated_at')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   // Update last login time
   static async updateLastLogin(id) {
-    await User.findByIdAndUpdate(id, { last_login: new Date() });
+    const supabase = getSupabase();
+    const { error } = await supabase
+      .from('users')
+      .update({ last_login: new Date().toISOString() })
+      .eq('id', id);
+
+    if (error) console.error('Error updating last login:', error.message);
   }
 
   // Update user profile
   static async updateProfile(id, { name, avatar }) {
+    const supabase = getSupabase();
     const updates = {};
     if (name) updates.name = name;
     if (avatar) updates.avatar = avatar;
-    if (Object.keys(updates).length === 0) return null;
+    updates.updated_at = new Date().toISOString();
 
-    await User.findByIdAndUpdate(id, updates);
-    return await UserModel.findById(id);
+    if (Object.keys(updates).length === 1) return null; // Only updated_at
+
+    const { data, error } = await supabase
+      .from('users')
+      .update(updates)
+      .eq('id', id)
+      .select('id, name, email, avatar, role, is_active, last_login, created_at, updated_at')
+      .single();
+
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   // Change password
   static async changePassword(id, newPassword) {
+    const supabase = getSupabase();
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(newPassword, salt);
-    await User.findByIdAndUpdate(id, { password: hashedPassword });
+    
+    const { error } = await supabase
+      .from('users')
+      .update({ password: hashedPassword, updated_at: new Date().toISOString() })
+      .eq('id', id);
+
+    if (error) throw new Error(error.message);
   }
 
   // Compare password
@@ -89,32 +107,56 @@ class UserModel {
 
   // Get all users (admin)
   static async findAll(page = 1, limit = 20) {
-    const skip = (page - 1) * limit;
-    const users = await User.find()
-      .select('-password')
-      .sort({ created_at: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean();
+    const supabase = getSupabase();
+    const offset = (page - 1) * limit;
 
-    const total = await User.countDocuments({ role: 'user' });
+    const { data: users, count, error } = await supabase
+      .from('users')
+      .select('id, name, email, avatar, role, is_active, last_login, created_at, updated_at', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw new Error(error.message);
+
+    // Get total count of 'user' role specifically (optional, we got full count above)
+    // Wait, the original code specifically counted 'user' role. Let's do that:
+    const { count: roleCount, error: countError } = await supabase
+      .from('users')
+      .select('*', { count: 'exact', head: true })
+      .eq('role', 'user');
+
+    if (countError) throw new Error(countError.message);
 
     return {
       users,
-      total,
+      total: roleCount,
       page,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(roleCount / limit)
     };
   }
 
   // Get total user count
   static async count() {
-    return await User.countDocuments({ role: 'user' });
+    const supabase = getSupabase();
+    const { count, error } = await supabase
+      .from('users')
+      .select('*', { count: 'exact', head: true })
+      .eq('role', 'user');
+
+    if (error) throw new Error(error.message);
+    return count;
   }
 
   // Delete user (admin)
   static async delete(id) {
-    await User.deleteOne({ _id: id, role: { $ne: 'admin' } });
+    const supabase = getSupabase();
+    const { error } = await supabase
+      .from('users')
+      .delete()
+      .eq('id', id)
+      .neq('role', 'admin');
+
+    if (error) throw new Error(error.message);
   }
 }
 

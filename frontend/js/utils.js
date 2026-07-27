@@ -20,13 +20,9 @@ async function apiRequest(endpoint, options = {}) {
     const response = await fetch(`${API_BASE}${endpoint}`, config);
     const data = await response.json();
 
-    // Handle token expiration
+    // Handle token expiration - Bypassed per user request
     if (response.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      if (!window.location.pathname.includes('login') && !window.location.pathname.includes('register')) {
-        window.location.href = '/login';
-      }
+      // Do nothing, allow direct access
     }
 
     return data;

@@ -3,19 +3,14 @@
 // ============================================================
 
 const Auth = {
-  // Check authentication and redirect if needed
+  // Check authentication and redirect if needed - bypassed
   check() {
-    if (!isLoggedIn()) {
-      window.location.href = '/login';
-      return false;
-    }
     return true;
   },
 
   // Setup user UI elements
   setupUserUI() {
-    const user = getCurrentUser();
-    if (!user) return;
+    const user = getCurrentUser() || { name: 'Guest', email: 'guest@example.com' };
 
     const userInitial = document.getElementById('userInitial');
     const userName = document.getElementById('userName');

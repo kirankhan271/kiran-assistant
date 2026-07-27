@@ -407,4 +407,4 @@ MIT License — free to use, modify, and distribute.
 
 ---
 
-**Built by Sajid Rehman for Content Creators** 🎬📸✨
+**Built by Kiran Rehman for Content Creators** 🎬📸✨

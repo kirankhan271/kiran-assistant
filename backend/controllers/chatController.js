@@ -19,36 +19,49 @@ const chatController = {
       const command = detectCommand(message);
 
       // Get conversation history for memory/context
-      const conversationHistory = await ChatModel.getRecentContext(
-        userId,
-        currentSessionId,
-        8 // Last 8 messages for context
-      );
+      let conversationHistory = [];
+      try {
+        conversationHistory = await ChatModel.getRecentContext(
+          userId,
+          currentSessionId,
+          8 // Last 8 messages for context
+        );
+      } catch (dbErr) {
+        console.log('DB skipped for history:', dbErr.message);
+      }
 
       // Get AI response (mode-aware: 'normal' or 'content')
       const aiResult = await aiService.chat(message, conversationHistory, mode || 'content');
 
       // Save to database
-      const chat = await ChatModel.create({
-        userId,
-        sessionId: currentSessionId,
-        message,
-        response: aiResult.response,
-        command,
-        template: null,
-        tokensUsed: aiResult.tokensUsed
-      });
+      let chatId = uuidv4();
+      let createdAt = new Date().toISOString();
+      try {
+        const chat = await ChatModel.create({
+          userId,
+          sessionId: currentSessionId,
+          message,
+          response: aiResult.response,
+          command,
+          template: null,
+          tokensUsed: aiResult.tokensUsed
+        });
+        chatId = chat.id;
+        createdAt = chat.created_at;
+      } catch (dbErr) {
+        console.log('DB skipped for save:', dbErr.message);
+      }
 
       res.json({
         success: true,
         data: {
-          id: chat.id,
+          id: chatId,
           sessionId: currentSessionId,
-          message: chat.message,
+          message: message,
           response: aiResult.response,
           command,
           tokensUsed: aiResult.tokensUsed,
-          created_at: chat.created_at
+          created_at: createdAt
         }
       });
     } catch (error) {
@@ -77,11 +90,16 @@ const chatController = {
       }
 
       // Get conversation history
-      const conversationHistory = await ChatModel.getRecentContext(
-        userId,
-        currentSessionId,
-        4
-      );
+      let conversationHistory = [];
+      try {
+        conversationHistory = await ChatModel.getRecentContext(
+          userId,
+          currentSessionId,
+          4
+        );
+      } catch (dbErr) {
+        console.log('DB skipped for history:', dbErr.message);
+      }
 
       // Generate content from template
       const aiResult = await aiService.generateFromTemplate(
@@ -92,33 +110,43 @@ const chatController = {
       );
 
       // Increment template usage
-      await TemplateModel.incrementUsage(templateSlug);
+      try {
+        await TemplateModel.incrementUsage(templateSlug);
+      } catch (dbErr) {}
 
       // Save to database
       const userMessage = context
         ? `[Template: ${template.name}] ${context}`
         : `[Template: ${template.name}] Generate a ${template.name} concept`;
 
-      const chat = await ChatModel.create({
-        userId,
-        sessionId: currentSessionId,
-        message: userMessage,
-        response: aiResult.response,
-        command: null,
-        template: templateSlug,
-        tokensUsed: aiResult.tokensUsed
-      });
+      let chatId = uuidv4();
+      let createdAt = new Date().toISOString();
+      try {
+        const chat = await ChatModel.create({
+          userId,
+          sessionId: currentSessionId,
+          message: userMessage,
+          response: aiResult.response,
+          command: null,
+          template: templateSlug,
+          tokensUsed: aiResult.tokensUsed
+        });
+        chatId = chat.id;
+        createdAt = chat.created_at;
+      } catch (dbErr) {
+        console.log('DB skipped for save:', dbErr.message);
+      }
 
       res.json({
         success: true,
         data: {
-          id: chat.id,
+          id: chatId,
           sessionId: currentSessionId,
           message: userMessage,
           response: aiResult.response,
           template: template.name,
           tokensUsed: aiResult.tokensUsed,
-          created_at: chat.created_at
+          created_at: createdAt
         }
       });
     } catch (error) {

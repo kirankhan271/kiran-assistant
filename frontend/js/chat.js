@@ -211,7 +211,7 @@ const Chat = {
     messageDiv.innerHTML = `
       <div class="message-avatar">🎨</div>
       <div class="message-body">
-        <div class="message-sender">Sajid's AI</div>
+        <div class="message-sender">Kiran's AI</div>
         <div class="message-content">
           <p>🎨 <strong>Image Generated!</strong></p>
           <div class="generated-image-container">
@@ -291,7 +291,7 @@ const Chat = {
       ? `<div class="message-avatar">${initial}</div>` 
       : `<div class="message-avatar">🤖</div>`;
 
-    const senderName = role === 'user' ? 'You' : "Sajid's AI";
+    const senderName = role === 'user' ? 'You' : "Kiran's AI";
     
     const formattedContent = role === 'assistant' ? formatResponse(content) : `<p>${escapeHtml(content)}</p>`;
 
@@ -380,7 +380,7 @@ const Chat = {
 
     // Update chat title
     const chatTitle = document.getElementById('chatTitle');
-    if (chatTitle) chatTitle.textContent = "Sajid's Assistant";
+    if (chatTitle) chatTitle.textContent = "Kiran's Assistant";
 
     // Deactivate session items
     document.querySelectorAll('.session-item').forEach(item => {

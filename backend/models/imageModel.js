@@ -1,54 +1,54 @@
 // ============================================================
-// Image Model - MongoDB/Mongoose Schema for Generated Images
+// Image Model - Supabase Schema for Generated Images
 // ============================================================
-const { mongoose } = require('../config/db');
-
-const imageSchema = new mongoose.Schema(
-  {
-    user_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    prompt: { type: String, required: true },
-    image_url: { type: String, required: true },
-    session_id: { type: String, default: null }
-  },
-  {
-    timestamps: { createdAt: 'created_at', updatedAt: false },
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true }
-  }
-);
-
-imageSchema.virtual('id').get(function () {
-  return this._id.toHexString();
-});
-
-const GeneratedImage = mongoose.model('GeneratedImage', imageSchema);
+const { getSupabase } = require('../config/db');
 
 class ImageModel {
   static async create({ userId, prompt, imageUrl, sessionId }) {
-    const img = await GeneratedImage.create({
-      user_id: userId,
-      prompt,
-      image_url: imageUrl,
-      session_id: sessionId || null
-    });
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('generated_images')
+      .insert([{
+        user_id: userId,
+        prompt,
+        image_url: imageUrl,
+        session_id: sessionId || null
+      }])
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+
     return {
-      id: img.id,
-      user_id: userId,
-      prompt,
-      image_url: imageUrl,
-      created_at: img.created_at
+      id: data.id,
+      user_id: data.user_id,
+      prompt: data.prompt,
+      image_url: data.image_url,
+      created_at: data.created_at
     };
   }
 
   static async getByUser(userId, limit = 20) {
-    return await GeneratedImage.find({ user_id: userId })
-      .sort({ created_at: -1 })
-      .limit(limit)
-      .lean();
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('generated_images')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   static async count() {
-    return await GeneratedImage.countDocuments();
+    const supabase = getSupabase();
+    const { count, error } = await supabase
+      .from('generated_images')
+      .select('*', { count: 'exact', head: true });
+
+    if (error) throw new Error(error.message);
+    return count;
   }
 }
 

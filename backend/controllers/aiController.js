@@ -111,33 +111,45 @@ const aiController = {
       }
 
       // Save to generated_images collection
-      const image = await ImageModel.create({
-        userId,
-        prompt: cleanPrompt,
-        imageUrl,
-        sessionId: currentSessionId
-      });
+      let imageId = uuidv4();
+      let createdAt = new Date().toISOString();
+      try {
+        const image = await ImageModel.create({
+          userId,
+          prompt: cleanPrompt,
+          imageUrl,
+          sessionId: currentSessionId
+        });
+        imageId = image.id;
+        createdAt = image.created_at;
+      } catch (dbErr) {
+        console.log('DB skipped for image save:', dbErr.message);
+      }
 
       // Also save as chat message so it appears in history
-      await ChatModel.create({
-        userId,
-        sessionId: currentSessionId,
-        message: `🎨 Generate image: ${cleanPrompt}`,
-        response: `![Generated Image](${imageUrl})\n\n🎨 **Image Generated!**\n\nPrompt: "${cleanPrompt}"\nProvider: ${provider}`,
-        command: '/generate_image',
-        template: null,
-        tokensUsed: 0
-      });
+      try {
+        await ChatModel.create({
+          userId,
+          sessionId: currentSessionId,
+          message: `🎨 Generate image: ${cleanPrompt}`,
+          response: `![Generated Image](${imageUrl})\n\n🎨 **Image Generated!**\n\nPrompt: "${cleanPrompt}"\nProvider: ${provider}`,
+          command: '/generate_image',
+          template: null,
+          tokensUsed: 0
+        });
+      } catch (dbErr) {
+        console.log('DB skipped for chat save:', dbErr.message);
+      }
 
       res.json({
         success: true,
         data: {
-          id: image.id,
+          id: imageId,
           prompt: cleanPrompt,
           imageUrl,
           provider,
           sessionId: currentSessionId,
-          created_at: image.created_at
+          created_at: createdAt
         }
       });
     } catch (error) {
@@ -160,28 +172,38 @@ const aiController = {
         ? `Analyze current social media trends in the "${niche}" niche and suggest 5 viral content ideas. For each idea include:\n\n🎬 **IDEA TITLE**\n📝 **Concept**: Brief description\n📱 **Best Platform**: Instagram/TikTok/YouTube\n📈 **Engagement Potential**: High/Very High\n🎵 **Trending Audio**: Suggestion\n✂️ **Execution Tips**: Quick how-to\n📝 **Caption**: Ready-to-use caption\n#️⃣ **Hashtags**: 10 relevant hashtags\n\nMake them actionable and specific to current trends.`
         : `Analyze current social media trends across ALL platforms and suggest 5 viral content ideas that creators can use RIGHT NOW. For each idea include:\n\n🎬 **IDEA TITLE**\n📝 **Concept**: Brief description\n📱 **Best Platform**: Instagram/TikTok/YouTube\n🎥 **Content Format**: Reel/Short/Post\n📈 **Viral Potential**: Rating\n🎵 **Trending Audio**: Suggestion\n✂️ **Execution Tips**: Quick how-to\n📝 **Caption**: Ready-to-use caption\n#️⃣ **Hashtags**: 10 relevant hashtags\n\nFocus on what is trending THIS WEEK. Be specific and actionable.`;
 
-      const conversationHistory = await ChatModel.getRecentContext(userId, currentSessionId, 4);
+      let conversationHistory = [];
+      try {
+        conversationHistory = await ChatModel.getRecentContext(userId, currentSessionId, 4);
+      } catch (dbErr) {}
+
       const aiResult = await aiService.chat(trendPrompt, conversationHistory, 'content');
 
       // Save to chat history
-      const chat = await ChatModel.create({
-        userId,
-        sessionId: currentSessionId,
-        message: niche ? `🔥 Detect viral trends in: ${niche}` : '🔥 Detect viral trends',
-        response: aiResult.response,
-        command: '/trends',
-        template: null,
-        tokensUsed: aiResult.tokensUsed
-      });
+      let chatId = uuidv4();
+      let createdAt = new Date().toISOString();
+      try {
+        const chat = await ChatModel.create({
+          userId,
+          sessionId: currentSessionId,
+          message: niche ? `🔥 Detect viral trends in: ${niche}` : '🔥 Detect viral trends',
+          response: aiResult.response,
+          command: '/trends',
+          template: null,
+          tokensUsed: aiResult.tokensUsed
+        });
+        chatId = chat.id;
+        createdAt = chat.created_at;
+      } catch (dbErr) {}
 
       res.json({
         success: true,
         data: {
-          id: chat.id,
+          id: chatId,
           sessionId: currentSessionId,
           response: aiResult.response,
           tokensUsed: aiResult.tokensUsed,
-          created_at: chat.created_at
+          created_at: createdAt
         }
       });
     } catch (error) {

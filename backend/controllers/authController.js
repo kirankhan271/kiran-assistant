@@ -30,7 +30,7 @@ const authController = {
 
       res.status(201).json({
         success: true,
-        message: "Registration successful! Welcome to Sajid's Assistant.",
+        message: "Registration successful! Welcome to Kiran's Assistant.",
         data: {
           user: {
             id: user.id,

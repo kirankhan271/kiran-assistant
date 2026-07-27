@@ -171,7 +171,7 @@ function detectCommand(message) {
 }
 
 // Normal AI Assistant System Prompt
-const NORMAL_SYSTEM_PROMPT = `You are **Sajid's AI** — a helpful, friendly, and highly intelligent AI assistant.
+const NORMAL_SYSTEM_PROMPT = `You are **Kiran's AI** — a helpful, friendly, and highly intelligent AI assistant.
 
 You can assist with ANY topic including:
 • General knowledge, trivia, and questions

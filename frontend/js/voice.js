@@ -55,7 +55,7 @@ const VoiceInput = {
       this.isRecording = false;
       voiceBtn.classList.remove('recording');
       const messageInput = document.getElementById('messageInput');
-      messageInput.placeholder = "Ask Sajid's AI anything...";
+      messageInput.placeholder = "Ask Kiran's AI anything...";
     };
 
     // Handle error

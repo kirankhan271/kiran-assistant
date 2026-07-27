@@ -5,8 +5,8 @@
 (function() {
   'use strict';
 
-  // Check authentication
-  if (!Auth.check()) return;
+  // Check authentication - bypassed
+  // if (!Auth.check()) return;
 
   // Initialize modules
   Auth.setupUserUI();
@@ -164,5 +164,5 @@
     setTimeout(() => messageInput.focus(), 100);
   }
 
-  console.log('🤖 Sajid\'s Assistant initialized');
+  console.log('🤖 Kiran\'s Assistant initialized');
 })();
